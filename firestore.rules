@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: familyMembers
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required, 1-100 chars)
+    //   - relation: string (required, 1-50 chars)
+    //   - birthDate: string (optional, ISO format)
+    //   - spouse: string (optional, 1-100 chars)
+    //   - bio: string (optional, 0-1000 chars)
+    //   - photoUrl: string (optional, valid URL)
+    //   - parentId: string (optional, ID of parent)
+    //   - createdBy: string (required, UID of creator)
+    //   - createdAt: timestamp (required, server time)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.createdBy;
+    }
+
+    function isValidMember(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.relation is string && data.relation.size() > 0 &&
+             (!('birthDate' in data) || data.birthDate is string) &&
+             (!('spouse' in data) || data.spouse is string) &&
+             (!('bio' in data) || data.bio is string) &&
+             (!('photoUrl' in data) || data.photoUrl is string) &&
+             (!('location' in data) || data.location is string) &&
+             (!('mobile' in data) || data.mobile is string) &&
+             (!('education' in data) || data.education is string) &&
+             (!('socialLink' in data) || data.socialLink is string) &&
+             (!('status' in data) || (data.status in ['alive', 'deceased'])) &&
+             (!('parentId' in data) || data.parentId is string || data.parentId == null) &&
+             data.createdBy is string &&
+             data.createdAt is timestamp &&
+             (data.createdBy == request.auth.uid || isAdmin());
+    }
+
+    match /familyMembers/{memberId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidMember(request.resource.data);
+      allow update: if isAuthenticated() && (isDocOwner() || isAdmin()) && isValidMember(request.resource.data);
+      allow delete: if isAuthenticated() && (isDocOwner() || isAdmin());
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+             request.auth.token.email.lower() == "mnalambd09@gmail.com";
+    }
+  }
+}

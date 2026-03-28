@@ -1,0 +1,5 @@
+{
+  "name": "Family Tree Explorer",
+  "description": "An interactive 4-generation family tree application built with React, Tailwind CSS, and Firebase for real-time synchronization.",
+  "requestFramePermissions": []
+}

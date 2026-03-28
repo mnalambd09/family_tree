@@ -1,0 +1,33 @@
+{
+  "entities": {
+    "FamilyMember": {
+      "title": "Family Member",
+      "description": "A node in the family tree representing a person.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "relation": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "spouse": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "location": { "type": "string" },
+        "mobile": { "type": "string" },
+        "education": { "type": "string" },
+        "socialLink": { "type": "string" },
+        "status": { "type": "string", "enum": ["alive", "deceased"] },
+        "parentId": { "type": "string", "description": "ID of the parent node" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "relation", "createdBy"]
+    }
+  },
+  "firestore": {
+    "/familyMembers/{memberId}": {
+      "schema": "FamilyMember",
+      "description": "Collection of all family members in the tree."
+    }
+  }
+}
